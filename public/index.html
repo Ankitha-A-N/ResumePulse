@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumePulse — Smart Resume Scanner, ATS &amp; Company Fit</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Glow Orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand nav-brand" data-nav="home">
+        <div class="brand-logo" aria-hidden="true">RP</div>
+        <div>
+          <span class="brand-name">ResumePulse</span>
+          <span class="brand-tag">ATS &amp; Career Fit</span>
+        </div>
+      </a>
+
+      <!-- Multi-Page Navigation Links -->
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link" data-nav="home">Home</button>
+        <button type="button" class="nav-link authed-only hidden" data-nav="scanner">Scan Resume</button>
+        <button type="button" class="nav-link authed-only hidden" data-nav="history">Saved Resumes</button>
+        <button type="button" class="nav-link authed-only hidden" data-nav="compare">Compare</button>
+        <button type="button" class="nav-link" data-nav="about">About</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="auth-controls">
+          <button type="button" id="navAuthBtn" class="btn btn-glow btn-sm guest-only" data-nav="auth">Sign In / Verify</button>
+          <div id="userBadgeWrap" class="user-badge-wrap hidden">
+            <span id="userBadgeText" class="user-chip"></span>
+            <button type="button" id="logoutBtn" class="btn btn-glass btn-sm">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE 0: Sign-In & Verification Start Screen -->
+  <section id="view-auth" class="page-view auth-gate" data-view="auth">
+    <div class="container auth-gate-grid">
+      <div class="auth-gate-pitch">
+        <span class="hero-eyebrow">Verified Access Portal</span>
+        <h1>Sign in to unlock your resume intelligence suite.</h1>
+        <p>Authenticate with your username and password, confirm your 6-digit verification code, and access ATS scoring, company matching, direct apply portals, and version comparisons.</p>
+        <div class="pitch-cards">
+          <div class="pitch-mini">
+            <span class="pitch-icon">🎯</span>
+            <div>
+              <strong>Overall &amp; ATS %</strong>
+              <p>Spot formatting and keyword risks before applying.</p>
+            </div>
+          </div>
+          <div class="pitch-mini">
+            <span class="pitch-icon">🏢</span>
+            <div>
+              <strong>Companies &amp; Links</strong>
+              <p>Match your stack to real hiring portals.</p>
+            </div>
+          </div>
+          <div class="pitch-mini">
+            <span class="pitch-icon">📈</span>
+            <div>
+              <strong>Version Diff</strong>
+              <p>Compare 2 resumes to verify real improvement.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card auth-gate-card">
+        <h2>Welcome to ResumePulse</h2>
+        <p class="muted" style="margin-bottom: 14px;">Sign in with your username &amp; password or create a verified account.</p>
+
+        <div class="tab-switch auth-tabs" role="tablist">
+          <button type="button" id="authTabLogin" class="tab-btn active">Sign In</button>
+          <button type="button" id="authTabRegister" class="tab-btn">Create Account</button>
+          <button type="button" id="authTabVerify" class="tab-btn">Verify Code</button>
+        </div>
+
+        <div id="authErrorBanner" class="error-banner hidden" role="alert"></div>
+        <div id="authInfoBanner" class="info-banner hidden"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form">
+          <div class="field">
+            <label for="loginIdentifier">Username or Email</label>
+            <input type="text" id="loginIdentifier" required autocomplete="username" placeholder="e.g. alex_dev or you@example.com" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn btn-glow full-width btn-lg">Sign In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="auth-form hidden">
+          <div class="field">
+            <label for="registerUsername">Username</label>
+            <input type="text" id="registerUsername" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" autocomplete="username" placeholder="e.g. alex_dev" />
+          </div>
+          <div class="field">
+            <label for="registerName">Full Name</label>
+            <input type="text" id="registerName" required placeholder="Alex Rivera" />
+          </div>
+          <div class="field">
+            <label for="registerEmail">Email</label>
+            <input type="email" id="registerEmail" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="registerPassword">Password (min 6 chars)</label>
+            <input type="password" id="registerPassword" required minlength="6" autocomplete="new-password" placeholder="Create a password" />
+          </div>
+          <button type="submit" class="btn btn-glow full-width btn-lg">Create Account &amp; Get Code</button>
+        </form>
+
+        <!-- Verify Form -->
+        <form id="verifyForm" class="auth-form hidden">
+          <div class="field">
+            <label for="verifyIdentifier">Username or Email</label>
+            <input type="text" id="verifyIdentifier" required placeholder="e.g. alex_dev or you@example.com" />
+          </div>
+          <div class="field">
+            <label for="verifyCode">6-Digit Verification Code</label>
+            <input type="text" id="verifyCode" required maxlength="6" pattern="\d{6}" placeholder="123456" />
+          </div>
+          <div class="verify-actions">
+            <button type="submit" class="btn btn-glow" style="flex: 1;">Verify &amp; Enter App</button>
+            <button type="button" id="resendCodeBtn" class="btn btn-glass">Resend Code</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 1: Home Overview Page -->
+  <section id="view-home" class="page-view hidden" data-view="home">
+    <div class="container page-shell">
+      <div class="home-hero glass-card">
+        <div class="home-hero-copy">
+          <span class="hero-eyebrow">Career Command Center</span>
+          <h1 id="homeWelcomeTitle">Welcome to ResumePulse</h1>
+          <p>Analyze how competitive your resume is, check your ATS compatibility score, discover which companies match your profile with direct links, and compare edits over time.</p>
+          <div class="home-cta-row">
+            <button type="button" id="homeStartBtn" class="btn btn-glow btn-lg">🚀 Scan a Resume</button>
+            <button type="button" id="homeAboutBtn" class="btn btn-glass btn-lg" data-nav="about">How Scoring Works</button>
+          </div>
+        </div>
+        <div class="home-stats-grid" id="homeStatsGrid">
+          <div class="stat-tile">
+            <span class="stat-label">Saved Scans</span>
+            <strong id="homeStatScans" class="stat-value">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Best Overall</span>
+            <strong id="homeStatBestScore" class="stat-value">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Best ATS Score</span>
+            <strong id="homeStatBestAts" class="stat-value">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Top Company Tier</span>
+            <strong id="homeStatTopCompany" class="stat-value stat-value-sm">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="glass-card feature-card" data-nav="scanner">
+          <div class="feature-icon fi-indigo">📄</div>
+          <h3>1. Resume Scanner &amp; % Score</h3>
+          <p class="muted">Upload PDF, DOCX, TXT, or Markdown to receive an instant quality percentage, grade, and line-level bullet feedback.</p>
+          <span class="feature-action">Open Scanner →</span>
+        </div>
+
+        <div class="glass-card feature-card" data-nav="scanner">
+          <div class="feature-icon fi-emerald">🛡️</div>
+          <h3>2. ATS Audit &amp; JD Match</h3>
+          <p class="muted">Audit contact headers, section structure, density, and passive wording so Applicant Tracking Systems rank you higher.</p>
+          <span class="feature-action">Check ATS Score →</span>
+        </div>
+
+        <div class="glass-card feature-card" data-nav="history">
+          <div class="feature-icon fi-cyan">🗂️</div>
+          <h3>3. Saved Resumes History</h3>
+          <p class="muted">Every verified scan is stored automatically so you can revisit older drafts, reload full reports, and manage versions.</p>
+          <span class="feature-action">View Saved Resumes →</span>
+        </div>
+
+        <div class="glass-card feature-card" data-nav="compare">
+          <div class="feature-icon fi-amber">⚖️</div>
+          <h3>4. Compare 2 Versions</h3>
+          <p class="muted">Put any two saved resumes side-by-side to see exact score deltas, added skills, and resolved issues.</p>
+          <span class="feature-action">Compare Versions →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: Resume Scanner & Report Page -->
+  <section id="view-scanner" class="page-view hidden" data-view="scanner">
+    <div class="container page-shell">
+      <div class="page-header">
+        <div>
+          <span class="hero-eyebrow">Step-by-Step Analysis</span>
+          <h1>Resume Scanner &amp; Report</h1>
+          <p class="muted">Upload or paste your resume to calculate Overall %, ATS Score %, company-type fit, and direct apply links.</p>
+        </div>
+      </div>
+
+      <!-- Input Card -->
+      <div class="glass-card input-section">
+        <div class="card-header">
+          <div>
+            <h2>Upload or Paste Resume</h2>
+            <p class="muted">Need an instant demo? Try one of the built-in samples.</p>
+          </div>
+          <div class="sample-pills">
+            <span class="sample-label">Try sample:</span>
+            <button type="button" class="chip-btn" data-sample="senior">Senior Engineer</button>
+            <button type="button" class="chip-btn" data-sample="student">Entry / Student</button>
+            <button type="button" class="chip-btn" data-sample="business">Business / Marketing</button>
+            <button type="button" class="chip-btn" data-sample="weak">Needs Work</button>
+          </div>
+        </div>
+
+        <div class="input-mode-bar">
+          <div class="tab-switch" role="tablist">
+            <button type="button" id="tabUpload" class="tab-btn active" role="tab" aria-selected="true">📄 Upload File</button>
+            <button type="button" id="tabPaste" class="tab-btn" role="tab" aria-selected="false">📝 Paste Resume Text</button>
+          </div>
+        </div>
+
+        <form id="analyzeForm">
+          <div id="uploadPanel" class="input-panel">
+            <label for="resumeFile" id="dropZone" class="drop-zone">
+              <input type="file" id="resumeFile" name="resume" accept=".pdf,.docx,.txt,.md" hidden />
+              <div class="drop-badge" aria-hidden="true">⬆️</div>
+              <div id="dropText" class="drop-title">Drop your resume here, or <span class="link-accent">choose a file</span></div>
+              <div id="fileInfo" class="drop-sub">Supports PDF, DOCX, TXT, MD (max 8 MB)</div>
+            </label>
+          </div>
+
+          <div id="pastePanel" class="input-panel hidden">
+            <textarea
+              id="resumeText"
+              name="resumeText"
+              rows="9"
+              placeholder="Paste your complete resume here (contact header, summary, experience, projects, skills, education)..."
+            ></textarea>
+          </div>
+
+          <details class="advanced-options">
+            <summary>Optional: Label this version, set target role, or match a job description</summary>
+            <div class="optional-grid">
+              <div class="field">
+                <label for="resumeTitle">Version Label</label>
+                <input type="text" id="resumeTitle" name="title" placeholder="e.g., v2 - Added impact metrics" />
+              </div>
+              <div class="field">
+                <label for="targetRole">Target Role</label>
+                <input type="text" id="targetRole" name="targetRole" placeholder="e.g., Full-Stack Engineer, Data Analyst" />
+              </div>
+              <div class="field">
+                <label for="jobDescription">Target Job Description (calculates JD Match %)</label>
+                <textarea
+                  id="jobDescription"
+                  name="jobDescription"
+                  rows="2"
+                  placeholder="Paste job requirements here to check keyword match..."
+                ></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+          <div class="form-footer">
+            <button type="submit" id="analyzeBtn" class="btn btn-glow btn-lg">
+              <span id="btnLabel">Scan &amp; Score Resume</span>
+            </button>
+            <button type="button" id="clearBtn" class="btn btn-glass">Reset</button>
+            <span id="autoSaveHint" class="save-badge hidden">✓ Auto-saving to Saved Resumes</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Results Dashboard -->
+      <section id="resultsSection" class="results hidden" aria-live="polite">
+        <div class="results-toolbar">
+          <div>
+            <h2 class="results-title">Scan Report</h2>
+            <p id="sourceMeta" class="muted"></p>
+          </div>
+          <div class="toolbar-buttons">
+            <button type="button" id="downloadReportBtn" class="btn btn-glass btn-sm">⬇ Download (.md)</button>
+            <button type="button" id="printReportBtn" class="btn btn-glass btn-sm">🖨 Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-hero">
+          <div class="glass-card score-hero-card">
+            <div class="dual-gauges">
+              <div class="gauge-block">
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" viewBox="0 0 160 160" aria-hidden="true">
+                    <circle class="gauge-track" cx="80" cy="80" r="66" />
+                    <circle id="scoreArc" class="gauge-fill" cx="80" cy="80" r="66" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span id="overallScoreValue" class="gauge-number">0%</span>
+                    <span id="gradeBadge" class="grade-badge">-</span>
+                  </div>
+                </div>
+                <div class="gauge-caption">Overall Score</div>
+              </div>
+
+              <div class="ats-mini-card">
+                <div class="ats-mini-label">ATS Compatibility</div>
+                <div id="atsScoreHeroValue" class="ats-mini-number">0%</div>
+                <div id="atsStatusBadge" class="ats-status-pill">-</div>
+                <div id="atsChecksSummary" class="muted"></div>
+              </div>
+            </div>
+
+            <div class="score-summary">
+              <div id="readinessLabel" class="readiness-pill">-</div>
+              <div class="profile-meta-grid" id="profileMetaGrid"></div>
+              <div class="contact-pills" id="contactPills"></div>
+            </div>
+          </div>
+
+          <div class="glass-card dimensions-card">
+            <h3>Score Breakdown</h3>
+            <p class="muted">Contribution across key evaluation dimensions.</p>
+            <div id="dimensionsList" class="dimensions-list"></div>
+          </div>
+        </div>
+
+        <!-- Result Section Tabs -->
+        <div class="result-nav-bar" role="tablist" aria-label="Report Sections">
+          <button type="button" class="result-tab active" data-rtab="all">All Sections</button>
+          <button type="button" class="result-tab" data-rtab="ats">ATS Audit</button>
+          <button type="button" class="result-tab" data-rtab="companies">Companies &amp; Apply Links</button>
+          <button type="button" class="result-tab" data-rtab="skills">Roles, Skills &amp; JD</button>
+          <button type="button" class="result-tab" data-rtab="improve">How to Improve</button>
+        </div>
+
+        <!-- Panel: ATS Audit -->
+        <div class="glass-card result-panel" data-rpanel="ats">
+          <div class="section-head">
+            <div>
+              <h3>ATS Compatibility Audit</h3>
+              <p class="muted">Checks how cleanly Applicant Tracking Systems (Workday, Greenhouse, Lever, Taleo) read and rank your resume.</p>
+            </div>
+          </div>
+          <div id="atsAuditGrid" class="ats-audit-grid"></div>
+        </div>
+
+        <!-- Panel: Company Types + Direct Apply Links -->
+        <div class="result-panel stack-gap" data-rpanel="companies">
+          <div class="glass-card company-section">
+            <div class="section-head">
+              <div>
+                <h3>Which Type of Company Fits You Best?</h3>
+                <p class="muted">Match percentages and tailored application advice across 5 company tiers.</p>
+              </div>
+            </div>
+            <div id="topCompanyCards" class="top-company-grid"></div>
+            <h4 class="subhead">Full Company-Type Ranking</h4>
+            <div id="allCompanyList" class="company-ranking-list"></div>
+          </div>
+
+          <div class="glass-card apply-section">
+            <div class="section-head">
+              <div>
+                <h3>Live Active Jobs &amp; Internships</h3>
+                <p id="liveJobsStatus" class="muted">Fetching currently open roles &amp; internships from live company ATS boards...</p>
+              </div>
+              <button type="button" id="refreshLiveJobsBtn" class="btn btn-glass btn-sm">↻ Refresh Live</button>
+            </div>
+
+            <div class="live-jobs-toolbar">
+              <div class="tab-switch" role="tablist" aria-label="Job Type Filter">
+                <button type="button" class="tab-btn live-type-btn active" data-jtype="all">All Active</button>
+                <button type="button" class="tab-btn live-type-btn" data-jtype="internship">Internships &amp; Grad</button>
+                <button type="button" class="tab-btn live-type-btn" data-jtype="fulltime">Full-Time</button>
+              </div>
+              <input type="text" id="liveJobsSearch" class="live-jobs-search" placeholder="Filter by company, title, or location..." />
+            </div>
+
+            <div id="liveJobsList" class="live-jobs-grid"></div>
+          </div>
+
+          <div class="glass-card apply-section">
+            <div class="section-head">
+              <div>
+                <h3>Companies You May Apply To &amp; Direct Links</h3>
+                <p id="applySubtitle" class="muted">Matched companies with official careers pages and role-filtered job portals.</p>
+              </div>
+            </div>
+            <div id="suggestedCompaniesGrid" class="apply-companies-grid"></div>
+            <h4 class="subhead">Live Job Portals (Pre-Filtered for Your Role)</h4>
+            <div id="jobBoardLinksGrid" class="job-boards-grid"></div>
+          </div>
+        </div>
+
+        <!-- Panel: Roles, Skills & JD Match -->
+        <div class="result-panel stack-gap" data-rpanel="skills">
+          <div class="grid-two">
+            <div class="glass-card">
+              <h3>Best-Fit Target Roles</h3>
+              <p class="muted">Roles aligned with your detected skills and experience.</p>
+              <div id="rolesList" class="roles-list"></div>
+            </div>
+
+            <div class="glass-card">
+              <h3>Detected Skills Inventory</h3>
+              <p id="skillsCountText" class="muted"></p>
+              <div id="skillsCategories" class="skills-categories"></div>
+            </div>
+          </div>
+
+          <div id="jdMatchCard" class="glass-card hidden">
+            <div class="jd-header">
+              <div>
+                <h3>Job Description Match</h3>
+                <p class="muted">Keyword alignment against your pasted job description.</p>
+              </div>
+              <div id="jdMatchPercent" class="jd-percent-badge">0%</div>
+            </div>
+            <div class="grid-two">
+              <div>
+                <h4 class="mini-head good">Matched Keywords</h4>
+                <div id="jdMatchedList" class="pill-wrap"></div>
+              </div>
+              <div>
+                <h4 class="mini-head warn">Missing / Unmatched Keywords</h4>
+                <div id="jdMissingList" class="pill-wrap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Improvements -->
+        <div class="glass-card result-panel" data-rpanel="improve">
+          <h3>How to Make Your Resume Better</h3>
+          <p class="muted">Actionable upgrades prioritized by score impact, plus exact lines flagged in your text.</p>
+          <div id="recommendationsList" class="recs-list"></div>
+          <div id="diagnosticsBox" class="diagnostics-box hidden"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- PAGE 3: Saved Resumes History Page -->
+  <section id="view-history" class="page-view hidden" data-view="history">
+    <div class="container page-shell">
+      <div class="page-header">
+        <div>
+          <span class="hero-eyebrow">Your Resume Vault</span>
+          <h1>Saved Resumes History</h1>
+          <p class="muted">Reload any previous scan report, check your ATS progression, or jump straight to comparing two versions.</p>
+        </div>
+        <div class="toolbar-buttons">
+          <button type="button" id="refreshHistoryBtn" class="btn btn-glass btn-sm">↻ Refresh</button>
+          <button type="button" class="btn btn-glow btn-sm" data-nav="scanner">+ New Scan</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div id="historyEmpty" class="empty-state hidden">
+          <strong>No saved resumes yet.</strong>
+          <p class="muted">Head over to Scan Resume to analyze your first resume—it will appear here automatically.</p>
+          <button type="button" class="btn btn-glow btn-sm" style="margin-top: 12px;" data-nav="scanner">Go to Scanner</button>
+        </div>
+
+        <div id="historyTableWrap" class="history-table-wrap hidden">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Version / File</th>
+                <th>Overall</th>
+                <th>ATS Score</th>
+                <th>Top Company Fit</th>
+                <th>Saved</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: Compare 2 Resumes Page -->
+  <section id="view-compare" class="page-view hidden" data-view="compare">
+    <div class="container page-shell">
+      <div class="page-header">
+        <div>
+          <span class="hero-eyebrow">Version Diff</span>
+          <h1>Compare 2 Resumes</h1>
+          <p class="muted">Select an older baseline (Resume A) and a revised version (Resume B) to verify whether your changes improved your score.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div id="compareNeedTwoNotice" class="empty-state hidden">
+          <strong>Need at least 2 saved resumes to compare.</strong>
+          <p class="muted">Scan a second version of your resume in the Scanner page, then come back here to compare them side-by-side.</p>
+          <button type="button" class="btn btn-glow btn-sm" style="margin-top: 12px;" data-nav="scanner">Scan Another Resume</button>
+        </div>
+
+        <div id="compareControlsBar" class="compare-controls hidden">
+          <div class="compare-select-group">
+            <label for="compareBaseSelect">Resume A (Before / Baseline)</label>
+            <select id="compareBaseSelect"></select>
+          </div>
+          <div class="compare-arrow" aria-hidden="true">→</div>
+          <div class="compare-select-group">
+            <label for="compareTargetSelect">Resume B (After / Updated)</label>
+            <select id="compareTargetSelect"></select>
+          </div>
+          <button type="button" id="compareBtn" class="btn btn-glow btn-sm">Compare 2 Resumes</button>
+        </div>
+        <div id="compareErrorBanner" class="error-banner hidden" role="alert"></div>
+      </div>
+
+      <section id="compareResultsSection" class="glass-card compare-results hidden" aria-live="polite">
+        <div class="results-toolbar">
+          <div>
+            <h2 id="compareVerdictTitle">Resume Comparison</h2>
+            <p id="compareVerdictSummary" class="muted"></p>
+          </div>
+          <button type="button" id="closeCompareBtn" class="btn btn-glass btn-sm">Clear Result</button>
+        </div>
+
+        <div id="compareVerdictBanner" class="compare-verdict-banner"></div>
+        <div id="compareHeadlineGrid" class="compare-headline-grid"></div>
+
+        <div class="grid-two" style="margin-top: 16px;">
+          <div>
+            <h3 class="subhead-sm">Score Dimensions Change</h3>
+            <div id="compareDimensionsList" class="compare-delta-list"></div>
+          </div>
+          <div>
+            <h3 class="subhead-sm">Company-Type Fit Change</h3>
+            <div id="compareCompanyList" class="compare-delta-list"></div>
+          </div>
+        </div>
+
+        <div class="grid-two" style="margin-top: 16px;">
+          <div>
+            <h3 class="subhead-sm">Skills Diff</h3>
+            <div id="compareSkillsDiff"></div>
+          </div>
+          <div>
+            <h3 class="subhead-sm">Issues Fixed vs. Remaining</h3>
+            <div id="compareIssuesDiff"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- PAGE 5: About Page -->
+  <section id="view-about" class="page-view hidden" data-view="about">
+    <div class="container page-shell">
+      <div class="page-header">
+        <div>
+          <span class="hero-eyebrow">About ResumePulse</span>
+          <h1>How ResumePulse Evaluates Your Resume</h1>
+          <p class="muted">Transparent scoring criteria, ATS compatibility checks, company-tier modeling, and local privacy.</p>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="glass-card">
+          <h3>Overall Score Formula (0–100%)</h3>
+          <p class="muted">Your overall percentage combines four weighted signals (plus optional Job Description keyword alignment):</p>
+          <ul class="about-list">
+            <li><strong>Impact &amp; Quantification (32%)</strong> — Measurable outcomes (`%`, `$`, multipliers, scale) and strong action verbs vs. passive phrases.</li>
+            <li><strong>ATS &amp; Formatting (25%)</strong> — Parseable contact details, healthy word count (`300–900` words), scannable bullets, and clean tone.</li>
+            <li><strong>Skills &amp; Technical Depth (25%)</strong> — Breadth across core languages, frameworks, cloud/data, product, AI/security, and leadership.</li>
+            <li><strong>Structure &amp; Completeness (18%)</strong> — Presence of Experience, Projects, Skills, Summary, Education, and Certifications.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card">
+          <h3>ATS Audit &amp; Company Fit</h3>
+          <p class="muted">Beyond an overall score, ResumePulse audits how real Applicant Tracking Systems read your file and maps your strengths across 5 company types:</p>
+          <ul class="about-list">
+            <li><strong>High-Growth Startups &amp; Scale-ups</strong> — Values shipped projects, modern frameworks, and GitHub/portfolio links.</li>
+            <li><strong>Big Tech / FAANG</strong> — Values high quantification ratio, architectural scale, and crisp action-led bullets.</li>
+            <li><strong>Enterprise / Fortune 500</strong> — Values ATS-clean structure, reliability, compliance, and certifications.</li>
+            <li><strong>Consulting &amp; IT Services</strong> — Values cross-stack versatility and stakeholder/agile delivery signals.</li>
+            <li><strong>Early-Stage / Internships</strong> — Values hands-on builds, live demos, and foundational skills.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3>Privacy &amp; Account Storage</h3>
+        <p class="muted">All resume text extraction (PDF, DOCX, TXT, MD), ATS audits, and comparisons run locally on this server and are stored per verified user account in a local SQLite database (`data/resumepulse.db`) with salted `scrypt` password hashes.</p>
+        <div style="margin-top: 14px;">
+          <button type="button" id="aboutCtaBtn" class="btn btn-glow btn-sm">Start Using ResumePulse →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
